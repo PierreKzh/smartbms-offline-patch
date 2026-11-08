@@ -1,0 +1,12 @@
+# Ne jamais versionner les binaires ou le code de l'appli d'origine
+*.apk
+*.xapk
+*.apks
+*.idsig
+work/
+out/
+tools/
+
+# Keystores
+*.jks
+*.keystore
