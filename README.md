@@ -1,5 +1,55 @@
 # SMART BMS Patch
 
+*[Version française plus bas](#présentation)*
+
+## English
+
+Unofficial patch for the Android app **SMART BMS 4.0.52**, so it can be used **over Bluetooth without an internet connection**. It skips the server call that blocks startup, disables the version check, and no longer requires GPS on Android 12+. The patched app installs next to the official one.
+
+> Not affiliated with the publisher. Use at your own risk: this app controls a battery BMS.
+
+### How to get the APK
+
+**No APK is provided here**, because the original app belongs to its publisher. You build it yourself from the official app.
+
+You need:
+
+- A Windows PC with PowerShell 5.1 or later
+- Java and Git, both available in the `PATH`
+- The official **SMART BMS 4.0.52** XAPK, which you download yourself (from APKPure, for example)
+
+Steps:
+
+1. Download this repository (**Code**, then **Download ZIP**) and unzip it.
+2. Open PowerShell in the unzipped folder and run:
+
+   ```powershell
+   .\build.ps1 -Xapk "C:\path\to\SMART+BMS_4.0.52_APKPure.xapk"
+   ```
+
+   If PowerShell refuses to run the script:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\build.ps1 -Xapk "C:\path\to\SMART+BMS_4.0.52_APKPure.xapk"
+   ```
+
+   The first run downloads the build tools (Apktool, APKEditor, uber-apk-signer).
+3. Copy `out\SMART-BMS-Patch-4.0.52.apk` to your phone and open it, or run `adb install out\SMART-BMS-Patch-4.0.52.apk`.
+
+On Android 12+, you can leave GPS off and deny the location permission.
+
+### Limitations
+
+- The remote monitoring (cloud) mode is untested. Keep the official app for that.
+- On Android 11 and older, location is still required for Bluetooth scanning.
+- 64-bit ARM phones only (`arm64-v8a`).
+- Written for version **4.0.52**; it will probably not apply to other versions.
+- By default, the APK is signed with a public debug key. To use your own, add `-Keystore`, `-KsAlias` and `-KsPass`.
+
+---
+
+## Présentation
+
 Patch non officiel de l'application Android **SMART BMS 4.0.52** (`com.inuker.bluetooth.daliy`) pour pouvoir l'utiliser **en Bluetooth, sans connexion internet**.
 
 > ⚠️ Projet non affilié à l'éditeur de l'application. Utilisation à vos risques : l'appli pilote un BMS de batterie, vérifiez ce que vous modifiez.
@@ -31,11 +81,23 @@ Grâce au nouveau package, **l'appli patchée s'installe à côté de l'officiel
 - **ARM 64 bits uniquement** : seules les bibliothèques natives `arm64-v8a` sont incluses, comme dans l'XAPK d'origine.
 - Le patch est écrit pour la version **4.0.52**. Sur une autre version, le diff smali ne s'appliquera probablement pas.
 
-## Installation
+## Obtenir l'APK
 
-1. Récupérez l'APK dans les [Releases](../../releases), ou construisez-le vous-même (voir plus bas).
-2. Installez-le : ouvrez le fichier sur le téléphone, ou utilisez `adb install SMART-BMS-Patch-4.0.52.apk`.
-3. Sur Android 12+, vous pouvez laisser le GPS éteint et refuser la permission de localisation.
+**L'APK n'est pas fourni**, car l'appli d'origine appartient à son éditeur. Il faut le construire à partir de l'appli officielle :
+
+1. Installez les [prérequis](#prérequis) sur un PC Windows.
+2. Téléchargez ce dépôt (bouton **Code**, puis **Download ZIP**) et décompressez-le.
+3. Récupérez l'XAPK officiel **SMART BMS 4.0.52**.
+4. Lancez le script de [build](#build).
+5. Copiez `out\SMART-BMS-Patch-4.0.52.apk` sur le téléphone et ouvrez-le, ou utilisez `adb install out\SMART-BMS-Patch-4.0.52.apk`.
+
+Si PowerShell refuse de lancer le script :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -Xapk "C:\chemin\SMART+BMS_4.0.52_APKPure.xapk"
+```
+
+Sur Android 12+, vous pouvez laisser le GPS éteint et refuser la permission de localisation.
 
 ## Construire l'APK
 
@@ -72,7 +134,7 @@ Au premier lancement, le script télécharge ces outils dans `tools\` :
 
 ### Signature
 
-Par défaut, l'APK est signé avec la **clé debug publique** fournie avec uber-apk-signer. C'est pratique, mais n'importe qui peut signer avec cette clé. Pour distribuer l'APK, utilisez votre propre keystore :
+Par défaut, l'APK est signé avec la **clé debug publique** fournie avec uber-apk-signer. C'est pratique, mais n'importe qui peut signer avec cette clé. Pour plus de sécurité, utilisez votre propre keystore :
 
 ```powershell
 keytool -genkeypair -v -keystore moi.jks -alias moi -keyalg RSA -keysize 2048 -validity 10000
@@ -88,4 +150,8 @@ build.ps1            script de build
 patches/smali.diff   modifications du code (smali)
 ```
 
-Ce dépôt ne contient **ni code ni binaire** de l'application d'origine, seulement les différences à appliquer.
+Le dépôt ne contient ni l'APK ni le code décompilé de l'application d'origine. Les modifications sont fournies sous forme de diff, avec les quelques lignes de contexte nécessaires pour l'appliquer.
+
+## Licence
+
+[MIT](LICENSE) pour le script et les modifications. L'application SMART BMS et les extraits de son code présents dans le diff restent la propriété de leur éditeur.
